@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歌曲歌詞精準同步 SOP｜大樹教練</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; background:#0d1f16; color:#f2efe8; line-height:1.9; font-size:20px; }
+  .wrap { max-width:860px; margin:0 auto; padding:48px 24px 80px; }
+  header { text-align:center; padding:40px 0 32px; border-bottom:2px solid #c8a96e; margin-bottom:40px; }
+  .kicker { color:#c8a96e; font-size:18px; letter-spacing:.35em; margin-bottom:12px; }
+  h1 { font-size:40px; line-height:1.35; color:#ffd98a; }
+  .sub { margin-top:14px; color:#cfd8cf; font-size:19px; }
+  h2 { font-size:27px; color:#ffd98a; margin:44px 0 14px; padding-left:14px; border-left:5px solid #c8a96e; }
+  h3 { font-size:22px; color:#9fd8b4; margin:26px 0 8px; }
+  p { margin:10px 0; }
+  ul, ol { margin:10px 0 10px 28px; }
+  li { margin:7px 0; }
+  code { background:#1c3a2a; color:#ffe9a8; padding:2px 7px; border-radius:5px; font-size:18px; }
+  .card { background:#12291d; border:1px solid rgba(200,169,110,.4); border-radius:14px; padding:22px 26px; margin:18px 0; }
+  .warn { background:#2a1f10; border:1px solid rgba(255,180,80,.5); border-radius:14px; padding:22px 26px; margin:18px 0; }
+  .warn strong { color:#ffb454; }
+  .ok { background:#10231a; border:1px solid rgba(120,220,150,.45); border-radius:14px; padding:22px 26px; margin:18px 0; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:19px; }
+  th, td { border:1px solid rgba(200,169,110,.35); padding:10px 12px; text-align:left; vertical-align:top; }
+  th { background:#1c3a2a; color:#ffd98a; }
+  a { color:#ffd98a; }
+  .links { display:flex; flex-wrap:wrap; gap:14px; margin-top:16px; }
+  .links a { display:inline-block; background:#c8a96e; color:#14231a; font-weight:700; text-decoration:none; padding:12px 22px; border-radius:999px; font-size:19px; }
+  footer { margin-top:64px; padding-top:28px; border-top:1px solid rgba(200,169,110,.4); text-align:center; color:#cfd8cf; font-size:18px; line-height:2.1; }
+  footer a { color:#ffd98a; }
+  @media (max-width:640px) { body { font-size:19px; } h1 { font-size:30px; } h2 { font-size:24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">大樹教練・歌曲技能</div>
+  <h1>歌曲歌詞精準同步 SOP</h1>
+  <p class="sub">Suno 歌曲做成 KTV 歌詞頁，唱到哪、亮到哪，一次做對的做法。<br>實戰來源：生日歌《吳大樹生日快樂》、校友會歌《南應人，回家了》。</p>
+</header>
+
+<h2>一、先講結論：為什麼舊做法一定跟不上</h2>
+<div class="warn">
+<p><strong>頁面有兩個時鐘，彼此不講話。</strong>Suno 內嵌播放器裡的聲音一個時鐘，頁面自己的 JS 計時器另一個時鐘，兩個時鐘永遠不會對上。</p>
+<p>Suno 內嵌播放器沒有提供播放進度接口，查過了，沒有。留著 iframe，再怎麼修都修不好精準同步。</p>
+<p><strong>解法只有一個：原生 <code>&lt;audio src="song.mp3"&gt;</code>，一個時鐘而已，歌詞由 <code>audio.currentTime</code> 驅動。音檔要放在頁面旁邊自己管。</strong></p>
+</div>
+
+<h2>二、歌詞文字：以 Suno 官方歌詞為準</h2>
+<ul>
+  <li>Suno 官方歌詞是寫歌時輸入的歌詞原文，是源頭。從 Suno API 的 <code>metadata.prompt</code> 或 clip JSON 拿，存成 <code>lyrics.txt</code>，一句一行。</li>
+  <li>SRT、語音辨識聽出來的文字一律不用，只用它的時間。中文同音字太多，SRT 會把「他」聽成「它」、「恭祝」聽成「共祝」、「今日」聽成「金雨」、「滿滿」聽成「慢慢」，還會掉標點、多聽一句。LRC 的文字全部用 Suno 版。</li>
+  <li>括號照 Suno 原文：半形 <code>(咿呀咿呀唷)</code>，不要自己改成全形。</li>
+</ul>
+
+<h2>三、音檔：教練傳 MP4，現場抽出 MP3</h2>
+<ul>
+  <li>叫教練傳 Suno 影片 MP4（生日歌 2:41、校友會歌 4:39 都是這樣來的）。用 ffmpeg 從 MP4 抽出音軌存成 <code>song.mp3</code>，再用 ffmpeg 解碼驗一次沒錯誤。</li>
+  <li>Suno CDN 下載的 <code>.m4a</code> 是加密／混淆過的，放不出來，不要用。Suno 影片 MP4 直接下載會回 403，也不要走這條路。</li>
+  <li>MP4 裡沒有字幕軌，字幕是燒在畫面上的，拿不到時間軸，不要指望它。</li>
+</ul>
+
+<h2>四、時間軸：三種來源，優先順序固定</h2>
+<table>
+  <tr><th>優先</th><th>來源</th><th>做法</th></tr>
+  <tr><td>1</td><td>教練做的 SRT（最優先）</td><td>時間取 SRT 每條的開始時間，文字不要。SRT 轉 LRC：<code>[mm:ss.xx]</code>，百分秒四捨五入。生日歌 43 句就是這樣做的。</td></tr>
+  <tr><td>2</td><td>lyric-align 自動對齊</td><td>faster-whisper small、中文，一定要加 <code>--no-vad</code>（VAD 會把慢歌當靜音，第一跑只認出 1 句）。對不上的句子，用 Whisper 詞級時間補：取該句第一個字的開始時間；對錯鄰段的句子，一樣用詞級時間修正。校友會歌 74 句：57 句直接對齊、11 句詞級補、3 句詞級修正。</td></tr>
+  <tr><td>3</td><td>推估（最後手段）</td><td>只有開頭哼唱這種 ASR 完全沒詞的句子才能推估，誤差約 ±0.5 秒，而且要寫進未確認清單、請教練聽頭 15 秒確認。</td></tr>
+</table>
+<div class="warn">
+<p><strong>絕對不要用「每句固定幾秒」的等差格去估整首歌。</strong>校友會歌舊格每句 3.49 秒，到第 72 句累積差了 12.73 秒；生日歌舊估算 Final Chorus 差了 19.6 秒。這就是「後面跟不上」的真正原因。</p>
+</div>
+
+<h2>五、工具坑（先知道，免得現場卡住）</h2>
+<ul>
+  <li><code>faster-whisper 1.2.1</code> 呼叫的 <code>av.open(..., metadata_errors="ignore")</code>，新版 <code>av 19.0.2</code> 不接受，會直接崩掉。把 venv 裡 <code>faster_whisper/audio.py</code> 那一行改成 <code>av.open(input_file, mode="r")</code>。想降版 <code>av</code> 沒用：<code>av==14.4.0</code> 沒有現成輪子，現場編譯缺 ffmpeg 開發庫。</li>
+  <li>OpenCV 的 QRCodeDetector 讀不到某些 LINE QR，驗 QR 要用 zxing-cpp。</li>
+</ul>
+
+<h2>六、LRC 檢查清單（上線前逐項過）</h2>
+<ul>
+  <li>行數與歌詞本一句對一句，一行都不能少、不能多。</li>
+  <li>時間單調遞增，第一句與最後一句都在音檔長度內。</li>
+  <li>前奏、間奏、尾奏這種沒歌詞的段落，時間軸要留出來，不要硬塞歌詞。生日歌間奏 100.41–134.40 秒共 34 秒是銅管，Outro 從 134.40 秒開始；尾奏約 9 秒純音樂，最後一句亮著直到音樂結束是正常的。</li>
+  <li>每句的結束時間就是下一句的開始時間（KTV 常見做法），不用另外量。</li>
+  <li>兩種獨立方法交叉驗證：SRT 版與 lyric-align 版對過，生日歌 39 句平均絕對差 0.29 秒、最大差 1.15 秒，才算可信。差太多就重跑，不要硬上。</li>
+  <li>寫一份 <code>lrc-check.md</code>：結論、做法、時間表、舊時間錯多少、驗證結果、未確認處。舊時間錯多少一定要寫出來，教練才知道修好了什麼。</li>
+</ul>
+
+<h2>七、頁面結構：照校友會歌 tut-song 的 KTV 模式做</h2>
+<ul>
+  <li>單欄：頁首、上面大輪播、下面歌曲卡、跟唱控制、點任何一句歌詞跳到那句、歌詞高亮跟著捲動、複製歌詞按鈕、頁尾。</li>
+  <li>拿掉的東西：Suno iframe、跟著唱第二按鈕、快 1 秒／慢 1 秒微調鈕。微調鈕是承認時間不準的東西，時間準了就不需要。</li>
+  <li>輪播圖：生日歌 8 張、校友會歌 5 張，都是 AI 場景插圖，圖說要寫明是場景插圖、不是實拍。教練的原話是「做圖片，不是影片，歌詞在播放的時候，圖片在旁邊可以做輪播」。</li>
+  <li>頁面從 LRC 產生時間，不要手寫時間進 HTML。建頁腳本 <code>build_page_v2.py</code>，JS 用 <code>node --check</code> 驗語法。</li>
+  <li>全站規則照舊：判定行絕對不顯示在頁面上，只寫在交付回報與原始碼註解；頁面絕對不准出現「待確認」等佔位字；頁尾四行，第 2、3、4 行必須是超連結；中文換行第一版就加 <code>word-break: keep-all</code>＋<code>line-break: strict</code>；頁首名字點了要回頁首；手機版頁首標題不能超過一行。</li>
+</ul>
+
+<h2>八、上線：走 GitHub 推檔，不要走策展中心重傳</h2>
+<ul>
+  <li>同一個 slug 在策展中心重傳會回 400（slug 已被使用），不要重試，也不要換 slug 繞過。正確路徑是 GitHub 推到 main。</li>
+  <li>MP3 是二進位檔，GitHub 連接器推不上去（只收 UTF-8 文字），要 Mac 本機 git 推。文字檔（index.html、song.lrc）走連接器推沒問題。</li>
+  <li>上傳管線會把靜態 <code>&lt;img&gt;</code> 指到的 JPG 轉成 webp 並改寫 HTML 引用，JS 字串裡的路徑不改。修版前先 curl 核對線上實際存在的檔名，不要只看本地目錄。生日歌就發生過推檔把圖片路徑推回 <code>.jpg</code> 造成 404。</li>
+  <li>上線後親自驗線上：index 回 200、<code>song.mp3</code> 回 200 且是 audio/mpeg（Range 要回 206）、<code>song.lrc</code> 回 200、Suno 內嵌數是 0、<code>&lt;audio</code> 是 1、圖片全部回 200 且是 <code>.webp</code>、沒有 <code>.jpg</code> 殘留。</li>
+  <li>再用真瀏覽器跳到幾個秒數，親眼看亮起來的那句歌詞對不對：生日歌跳 11 秒、61 秒、152 秒；校友會歌跳 8.6 秒、151 秒、271 秒。點一句歌詞要真的跳到那句的時間點。桌機 1919 與手機 390 都要看。</li>
+</ul>
+
+<h2>九、交件：請教練聽，不是請教練看</h2>
+<ul>
+  <li>交件時請教練聽一次，重點是以前跟不上的地方：生日歌是 Final Chorus 之後那段；校友會歌是頭 15 秒（開頭 Na Na 是推估）與第 73 句（尾段實唱聽起來像「南應人」重複，不是 Na Na）。</li>
+  <li>未確認處要逐項寫清楚：哪一句、為什麼不確定、要教練聽了決定什麼。不要寫「有兩句不確定」這種話讓教練猜。</li>
+  <li>教練如果之後傳來 SRT，直接用 SRT 時間換掉 LRC，頁面不用改，因為頁面的時間是讀 LRC 產生的。換完重新推檔、重新驗線上。</li>
+</ul>
+
+<h2>十、實戰範本</h2>
+<div class="card">
+<p>生日歌《吳大樹生日快樂》：43 句，SRT 時間＋Suno 文字。本地檔 <code>~/workspace/birthday-song/</code>，倉庫 <code>Coach1973/dashu-birthday</code>。</p>
+<p>校友會歌《南應人，回家了》：74 句，lyric-align＋詞級時間。本地檔 <code>~/workspace/tut-song/</code>，倉庫 <code>Coach1973/tut-song</code>。</p>
+<p>技能檔：<code>~/workspace/custom-skills/song-lyric-sync/SKILL.md</code></p>
+<div class="links">
+  <a href="https://event.bymyway.com/curated/dashu-birthday/" target="_blank" rel="noopener">生日歌頁面</a>
+  <a href="https://event.bymyway.com/curated/tut-song/" target="_blank" rel="noopener">校友會歌頁面</a>
+</div>
+</div>
+
+<footer>
+  <p>本網頁由 Muse AI 製作</p>
+  <p>出品人 <a href="https://www.bymyway.com/" target="_blank" rel="noopener">大樹教練</a></p>
+  <p>友善連結 <a href="https://event.bymyway.com/curated/rongtree/" target="_blank" rel="noopener">榮樹下</a></p>
+  <p><a href="https://event.bymyway.com/curated/skyteam/" target="_blank" rel="noopener">顧問師天團</a></p>
+</footer>
+</div>
+</body>
+</html>
